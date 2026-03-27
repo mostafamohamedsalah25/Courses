@@ -1,0 +1,47 @@
+<div class="container mt-4">
+  <select [(ngModel)]="selectedCategory" class="form-select mb-4">
+    <option value="All">All Categories</option>
+    <option value="Programming">Programming</option>
+    <option value="Design">Design</option>
+    <option value="Business">Business</option>
+    <option value="Marketing">Marketing</option>
+    <option value="Other">Other</option>
+  </select>
+
+  <div class="row">
+    @for (course of filteredCourses; track course.id) {
+      <div class="col-md-4 mb-4">
+        <div
+          class="card h-100"
+          [ngClass]="{ 'text-danger': course.seats === 0 }"
+          [ngStyle]="{
+            borderColor: course.seats === 0 ? 'red' : course.seats <= 2 ? 'orange' : 'black',
+          }"
+        >
+          <img [src]="course.imageUrl" class="card-img-top" [alt]="course.title" />
+
+          <div class="card-body">
+            <h5 class="card-title">{{ course.title }}</h5>
+            <p>Instructor: {{ course.instructor }}</p>
+            <p>Price: ${{ course.price }}</p>
+            <p>Seats Available: {{ course.seats }}</p>
+
+            @if (course.seats === 0) {
+              <p class="fw-bold">Course Full</p>
+            } @else if (course.seats <= 2) {
+              <p class="text-warning">Almost Full</p>
+            }
+
+            <button
+              class="btn btn-primary"
+              (click)="register(course)"
+              [disabled]="course.seats === 0"
+            >
+              Register
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</div>
