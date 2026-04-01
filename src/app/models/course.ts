@@ -6,5 +6,5 @@ export interface Course {
     seats: number;
     imageUrl: string;
     catID: number;
-    category: 'Programming' | 'Design' | 'Marketing' | 'Business' | 'Other' ;
+    categoryName: string;
 }

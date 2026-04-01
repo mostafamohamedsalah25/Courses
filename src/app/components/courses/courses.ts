@@ -1,82 +1,40 @@
-import { Component } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { Course } from '../../models/course';
 import { AppDisableAfterClick } from '../../directives/app-disable-after-click';
 import { DiscountPipe } from '../../pipes/discount-pipe';
-
+import { CoursesService } from '../../services/courses-service';
 @Component({
   selector: 'app-courses',
   standalone: true,
-  imports: [CommonModule, FormsModule, AppDisableAfterClick, DiscountPipe],
+  imports: [CommonModule, AppDisableAfterClick, DiscountPipe],
   templateUrl: './courses.html',
   styleUrl: './courses.css',
 })
-export class Courses {
-  selectedCategory: string = 'All';
-  courses: Course[] = [
-    {
-      id: 1,
-      title: 'Introduction to Angular',
-      instructor: 'John Doe',
-      price: 50,
-      seats: 5,
-      imageUrl: '/images/Angular.jpeg',
-      catID: 1,
-      category: 'Programming'
-    },
-    {
-      id: 2,
-      title: 'Graphic Design Basics',
-      instructor: 'Jane Smith',
-      price: 40,
-      seats: 10,
-      imageUrl: '/images/Angular.jpeg',
-      catID: 2,
-      category: 'Design'
-    },
-    {
-      id: 3,
-      title: 'Digital Marketing 101',
-      instructor: 'Mike Johnson',
-      price: 30,
-      seats: 0,
-      imageUrl: '/images/Angular.jpeg',
-      catID: 3,
-      category: 'Marketing'
-    },
-    {
-      id: 4,
-      title: 'Business Strategy',
-      instructor: 'Emily Davis',
-      price: 60,
-      seats: 2,
-      imageUrl: '/images/Angular.jpeg',
-      catID: 4,
-      category: 'Business'
-    },
-    {
-      id: 5,
-      title: 'Creative Writing Workshop',
-      instructor: 'David Wilson',
-      price: 20,
-      seats: 15,
-      imageUrl: '/images/Angular.jpeg',
-      catID: 5,
-      category: 'Other'
-    }
-  ];
+export class Courses implements OnChanges, OnInit {
+  
+  
+  @Input() receivedCatId: number = 0;
+  @Output() onCourseRegistered = new EventEmitter<number>();
+  
+  courses: Course[] = [];
+  constructor(private coursesService: CoursesService) {}
 
-  get filteredCourses(): Course[] {
-    if (this.selectedCategory === 'All') {
-      return this.courses;
-    }
-    return this.courses.filter(course => course.category === this.selectedCategory);
+  ngOnInit() {
+     this.courses = this.coursesService.getCoursesByCategory(this.receivedCatId);
   }
+  
+  ngOnChanges() {
+    this.courses = this.coursesService.getCoursesByCategory(this.receivedCatId);
+  }
+
 
   register(course: Course) {
     if (course.seats > 0) {
       course.seats--;
+      
+      const finalPrice = course.price * 0.9;
+      this.onCourseRegistered.emit(finalPrice);
     }
   }
 
