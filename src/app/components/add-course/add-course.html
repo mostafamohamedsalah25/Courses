@@ -1,0 +1,67 @@
+<div class="container mt-5 max-w-50 mx-auto">
+  <div class="card shadow-sm p-4 rounded-4 border-0">
+    <h3 class="mb-4 fw-bold text-primary">Create New Course</h3>
+
+    <form (ngSubmit)="onSubmit()" #courseForm="ngForm">
+      <div class="mb-3">
+        <label class="form-label fw-bold">Course Title</label>
+        <input
+          type="text"
+          class="form-control"
+          name="title"
+          [(ngModel)]="newCourse.title"
+          required
+        />
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label fw-bold">Instructor Name</label>
+        <input
+          type="text"
+          class="form-control"
+          name="instructor"
+          [(ngModel)]="newCourse.instructor"
+          required
+        />
+      </div>
+
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label class="form-label fw-bold">Price ($)</label>
+          <input
+            type="number"
+            class="form-control"
+            name="price"
+            [(ngModel)]="newCourse.price"
+            required
+          />
+        </div>
+
+        <div class="col-md-6 mb-3">
+          <label class="form-label fw-bold">Total Seats</label>
+          <input
+            type="number"
+            class="form-control"
+            name="seats"
+            [(ngModel)]="newCourse.seats"
+            required
+          />
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <label class="form-label fw-bold">Category</label>
+        <select class="form-select" name="catID" [(ngModel)]="newCourse.catID" required>
+          <option [ngValue]="0" disabled selected>Select a category...</option>
+          @for (cat of categories; track cat.id) {
+            <option [ngValue]="cat.id">{{ cat.name }}</option>
+          }
+        </select>
+      </div>
+
+      <button type="submit" class="btn btn-primary w-100 fw-bold" [disabled]="courseForm.invalid">
+        Add Course
+      </button>
+    </form>
+  </div>
+</div>

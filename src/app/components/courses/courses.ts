@@ -1,81 +1,69 @@
-import { Component } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, OnInit, OnDestroy, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { Course } from '../../models/course';
-
+import { AppDisableAfterClick } from '../../directives/app-disable-after-click';
+import { DiscountPipe } from '../../pipes/discount-pipe';
+import { RouterLink } from '@angular/router';
+import { Subscription } from 'rxjs';
+import { ApiCourses } from '../../services/api-courses';
 @Component({
   selector: 'app-courses',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, AppDisableAfterClick, DiscountPipe, RouterLink],
   templateUrl: './courses.html',
   styleUrl: './courses.css',
 })
-export class Courses {
-  selectedCategory: string = 'All';
-  courses: Course[] = [
-    {
-      id: 1,
-      title: 'Introduction to Angular',
-      instructor: 'John Doe',
-      price: 49.99,
-      seats: 5,
-      imageUrl: '/images/Angular.jpeg',
-      catID: 1,
-      category: 'Programming'
-    },
-    {
-      id: 2,
-      title: 'Graphic Design Basics',
-      instructor: 'Jane Smith',
-      price: 39.99,
-      seats: 10,
-      imageUrl: '/images/Angular.jpeg',
-      catID: 2,
-      category: 'Design'
-    },
-    {
-      id: 3,
-      title: 'Digital Marketing 101',
-      instructor: 'Mike Johnson',
-      price: 29.99,
-      seats: 0,
-      imageUrl: '/images/Angular.jpeg',
-      catID: 3,
-      category: 'Marketing'
-    },
-    {
-      id: 4,
-      title: 'Business Strategy',
-      instructor: 'Emily Davis',
-      price: 59.99,
-      seats: 2,
-      imageUrl: '/images/Angular.jpeg',
-      catID: 4,
-      category: 'Business'
-    },
-    {
-      id: 5,
-      title: 'Creative Writing Workshop',
-      instructor: 'David Wilson',
-      price: 19.99,
-      seats: 15,
-      imageUrl: '/images/Angular.jpeg',
-      catID: 5,
-      category: 'Other'
-    }
-  ];
+export class Courses implements OnChanges, OnInit, OnDestroy {
 
-  get filteredCourses(): Course[] {
-    if (this.selectedCategory === 'All') {
-      return this.courses;
-    }
-    return this.courses.filter(course => course.category === this.selectedCategory);
+
+  @Input() receivedCatId: number = 0;
+  @Output() onCourseRegistered = new EventEmitter<number>();
+
+  courses = signal<Course[]>([]);
+  private courseSub!: Subscription;
+
+  isLoading: boolean = true;
+  constructor(private ApiCourses: ApiCourses) {}
+
+  ngOnInit() {
+    this.loadCourses();
+    //  this.courses = this.coursesService.getCoursesByCategory(this.receivedCatId);
   }
+
+  ngOnChanges() {
+    this.loadCourses();
+  }
+
+  loadCourses() {
+    if (this.courseSub) {
+      this.courseSub.unsubscribe();
+    }
+    this.isLoading = true;
+
+    this.courseSub = this.ApiCourses.getCoursesByCategory(this.receivedCatId).subscribe({
+      next: (data) => {
+        this.courses.set(data);
+        this.isLoading = false;
+      },
+      error: (err) => {
+        console.error("Error fetching courses", err);
+        this.isLoading = false;
+      },
+    });
+  }
+  ngOnDestroy() {
+    if (this.courseSub) {
+      this.courseSub.unsubscribe();
+    }
+  }
+
 
   register(course: Course) {
     if (course.seats > 0) {
       course.seats--;
-      alert(`You have registered for ${course.title}!`);
+
+      const finalPrice = course.price * 0.9;
+      this.onCourseRegistered.emit(finalPrice);
     }
   }
 
