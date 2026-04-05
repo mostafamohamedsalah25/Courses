@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Course } from '../models/course';
 
-
 @Injectable({
   providedIn: 'root',
 })
@@ -15,7 +14,7 @@ export class CoursesService {
       seats: 5,
       imageUrl: '/images/Angular.jpeg',
       catID: 1,
-      categoryName: 'Programming'
+      categoryName: 'Programming',
     },
     {
       id: 2,
@@ -25,7 +24,7 @@ export class CoursesService {
       seats: 10,
       imageUrl: '/images/Angular.jpeg',
       catID: 2,
-      categoryName: 'Design'
+      categoryName: 'Design',
     },
     {
       id: 3,
@@ -35,7 +34,7 @@ export class CoursesService {
       seats: 0,
       imageUrl: '/images/Angular.jpeg',
       catID: 3,
-      categoryName: 'Marketing'
+      categoryName: 'Marketing',
     },
     {
       id: 4,
@@ -45,7 +44,7 @@ export class CoursesService {
       seats: 2,
       imageUrl: '/images/Angular.jpeg',
       catID: 4,
-      categoryName: 'Business'
+      categoryName: 'Business',
     },
     {
       id: 5,
@@ -55,8 +54,8 @@ export class CoursesService {
       seats: 15,
       imageUrl: '/images/Angular.jpeg',
       catID: 5,
-      categoryName: 'Other'
-    }
+      categoryName: 'Other',
+    },
   ];
 
   getAllCourses(): Course[] {
@@ -67,10 +66,16 @@ export class CoursesService {
     if (catID === 0) {
       return this.courses;
     }
-    return this.courses.filter(course => course.catID === catID);
+    return this.courses.filter((course) => course.catID === catID);
   }
 
   getCourseById(id: number): Course | undefined {
-    return this.courses.find(course => course.id === id);
+    return this.courses.find((course) => course.id === id);
+  }
+
+  addCourse(newCourse: Course) {
+    const newId = this.courses.length > 0 ? Math.max(...this.courses.map((c) => c.id)) + 1 : 1;
+    newCourse.id = newId;
+    this.courses.push(newCourse);
   }
 }
